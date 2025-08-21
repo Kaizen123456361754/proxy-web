@@ -1,0 +1,35 @@
+﻿from flask import Flask, request, Response
+import requests
+
+
+app = Flask(__name__)
+
+
+@app.route('/')
+def index():
+    return '''
+        <h2>Simple Python Web Proxy</h2>
+        <form method="GET" action="/proxy">
+            <input type="text" name="url" placeholder="https://example.com" size="40" required />
+            <button type="submit">Visit</button>
+        </form>
+    '''
+
+
+@app.route('/proxy')
+def proxy():
+    target_url = request.args.get('url')
+    if not target_url:
+        return "Error: No URL provided.", 400
+
+
+    try:
+        response = requests.get(target_url)
+        content_type = response.headers.get('Content-Type', 'text/html')
+        return Response(response.text, content_type=content_type)
+    except requests.exceptions.RequestException as e:
+        return f"<p>Error fetching URL: {e}</p>"
+
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
